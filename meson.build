@@ -13,7 +13,7 @@ inc = include_directories('..', '../src')
 
 # ---- assertion tests (meson test) ----
 
-engine_srcs = [src_dir / 'dv_engine.c', src_dir / 'dv_surface_tex.c', src_dir / 'dv_webp_anim.c', src_dir / 'dv_viewable.c', src_dir / 'dv_debug.c']
+engine_srcs = [src_dir / 'dv_engine.c', src_dir / 'dv_surface_tex.c', src_dir / 'dv_webp_anim.c', src_dir / 'dv_viewable.c', src_dir / 'dv_svg_open.c', src_dir / 'dv_png_extent.c', src_dir / 'dv_debug.c']
 
 debug_test = executable('debug_test', 'debug_test.c',
   c_args : def_src, include_directories : inc, dependencies : dwarvenview_deps)
@@ -52,7 +52,7 @@ if xvfb.found()
 
   audio_icon_test = executable('audio_icon_test', 'audio_icon_test.c',
     sources : [src_dir / 'dv_engine.c', src_dir / 'dv_themeicon.c',
-               src_dir / 'dv_surface_tex.c', src_dir / 'dv_webp_anim.c', src_dir / 'dv_viewable.c', src_dir / 'dv_debug.c'],
+               src_dir / 'dv_surface_tex.c', src_dir / 'dv_webp_anim.c', src_dir / 'dv_viewable.c', src_dir / 'dv_svg_open.c', src_dir / 'dv_png_extent.c', src_dir / 'dv_debug.c'],
     include_directories : inc, dependencies : dwarvenview_deps)
   test('audio-icon', xvfb, args : ['-a', audio_icon_test, '/tmp/props'],
        is_parallel : false, timeout : 60)
@@ -64,14 +64,28 @@ engine_probe = executable('engine_probe', 'engine_probe.c', sources : engine_src
   include_directories : inc, dependencies : dwarvenview_deps)
 engine_race = executable('engine_race', 'engine_race.c', sources : engine_srcs,
   include_directories : inc, dependencies : dwarvenview_deps)
+damaged_test = executable('damaged_test', 'damaged_test.c', sources : engine_srcs,
+  include_directories : inc, dependencies : dwarvenview_deps)
+test('damaged-image', damaged_test, timeout : 120)
+cancel_test = executable('cancel_test', 'cancel_test.c', sources : engine_srcs,
+  include_directories : inc, dependencies : dwarvenview_deps)
+test('cancel-stops-reading', cancel_test, is_parallel : false, timeout : 120)
 test('video', bash, args : [files('video_test.sh'), engine_probe, engine_race, '/tmp/props'],
      is_parallel : false, timeout : 120)
 test('close-while-loading', bash, args : [files('close_while_loading.sh'), engine_race],
      is_parallel : false, timeout : 150)
 resize_filter_probe = executable('resize_filter_probe', 'resize_filter_probe.c',
-  sources : [src_dir / 'dv_viewport.c', src_dir / 'dv_prefs.c'],
+  sources : [src_dir / 'dv_viewport.c', src_dir / 'dv_prefs.c', src_dir / 'dv_svg_open.c', src_dir / 'dv_png_extent.c', src_dir / 'dv_debug.c'],
   c_args : def_src, include_directories : inc, dependencies : dwarvenview_deps)
 test('resize-filter', bash, args : [files('resize_filter.sh'), resize_filter_probe], timeout : 60)
+svg_open_test = executable('svg_open_test', 'svg_open_test.c',
+  sources : [src_dir / 'dv_svg_open.c', src_dir / 'dv_png_extent.c', src_dir / 'dv_debug.c'],
+  include_directories : inc, dependencies : dwarvenview_deps)
+test('svg-open', svg_open_test, timeout : 60)
+png_extent_test = executable('png_extent_test', 'png_extent_test.c',
+  sources : [src_dir / 'dv_png_extent.c'],
+  include_directories : inc, dependencies : dwarvenview_deps)
+test('png-extent', png_extent_test, timeout : 60)
 executable('export_harness', 'harness.c',
-  sources : [src_dir / 'dv_viewport.c', src_dir / 'dv_prefs.c'],
+  sources : [src_dir / 'dv_viewport.c', src_dir / 'dv_prefs.c', src_dir / 'dv_svg_open.c', src_dir / 'dv_png_extent.c', src_dir / 'dv_debug.c'],
   c_args : def_src, include_directories : inc, dependencies : dwarvenview_deps)

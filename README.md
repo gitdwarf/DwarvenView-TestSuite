@@ -34,6 +34,10 @@ Built by the same option, in `build/tests/`.
 | `engine_probe FILE...` | Loads files in order through the real engine and prints failed, HDR and SVG state after each. `make_engine_fixtures.sh DIR` makes the samples. |
 | `close-while-loading` | `close_while_loading.sh`. Freeing the engine while a big image decodes returns at once; the loader is still running afterwards. |
 | `resize-filter` | `resize_filter.sh`. Scaled exports use spline64 when ffmpeg accepts it and spline36 otherwise (fake ffmpegs on PATH, plus the real one); ffmpeg is asked once. |
+| `svg-open` | `svg_open_test.c`. SVGs with a NUL-padded tail open (trim rule, relative links, debug log shows the salvage); empty, all-NUL and garbage files fail cleanly. |
+| `damaged-image` | `damaged_test.c`. A JPEG libav refuses (header only) is shown from gdk-pixbuf and flagged damaged; a PNG with a 6 GB tail loads fast and is flagged; padded SVG flagged, clean SVG not; intact, lenient-truncated and non-image controls; the flag clears on the next load. |
+| `png-extent` | `png_extent_test.c`. `dv_png_check_end` walks PNG chunk headers: clean, NUL padding and garbage after IEND, truncated, a 3 GB sparse tail found in under a second, absurd chunk length, not a PNG. |
+| `cancel-stops-reading` | `cancel_test.c`. A load superseded while libav is inside a JPEG with a 6 GB tail must stop within seconds (evidence: the debug log). Fails if the interrupt hook is removed. |
 | `engine_race MODE ...` | Load cancellation, shutdown and animation checks. Modes are in the file header. Run it under AddressSanitizer. |
 | `export_harness` | Export filename and temp-path handling, including hostile names. |
 
